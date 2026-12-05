@@ -1,0 +1,9 @@
+myenv/
+.venv/
+__pycache__/
+*.pyc
+*.pt
+*.bin
+*.safetensors
+*.gguf
+.ipynb_checkpoints/
