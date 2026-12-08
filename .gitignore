@@ -7,3 +7,11 @@ __pycache__/
 *.safetensors
 *.gguf
 .ipynb_checkpoints/
+*.json
+*.csv
+__pycache__/
+*.swp
+*.swp
+*.json
+*.csv
+__pycache__/
