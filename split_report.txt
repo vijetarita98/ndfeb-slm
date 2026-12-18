@@ -1,0 +1,86 @@
+SPLIT  random_state=42  train=99  gold=50
+
+== Leakage ==
+DOI overlap train∩gold          : 0
+Normalised-title overlap        : 0
+Fuzzy near-duplicates (≥0.92)  : 0
+LEAKAGE CHECK: PASSED - zero DOI/title overlap
+
+== Property strata (gold quota floor = 5) ==
+             full  train  gold  gold_%  full_%
+stratum                                       
+BHmax only     14      7     7    14.0     9.4
+Br + other      7      2     5    10.0     4.7
+Br only        21     13     8    16.0    14.1
+Hcj + BHmax    37     27    10    20.0    24.8
+Hcj only       54     41    13    26.0    36.2
+Tc (+any)      16      9     7    14.0    10.7
+
+== Numeric columns, side by side (KS p > 0.05 -> no evidence the distributions differ) ==
+                         n  coverage_%     mean    median      std     min      max  KS_p (train vs gold)
+column           split                                                                                   
+hcj_kOe          train  71        71.7   15.128    15.000    8.875    1.45    38.90                   NaN
+                 gold   24        48.0   16.824    13.450   11.122    4.00    43.00                 0.826
+br_T             train  16        16.2    0.984     0.985    0.328    0.44     1.60                   NaN
+                 gold   13        26.0    0.899     0.860    0.311    0.51     1.38                 0.865
+bhmax_MGOe       train  38        38.4   29.362    31.200   14.210    5.66    51.40                   NaN
+                 gold   22        44.0   33.703    36.795   13.737   10.00    58.00                 0.452
+tc_C             train   9         9.1  321.717   310.000   60.092  273.15   448.00                   NaN
+                 gold    7        14.0  286.536   293.150   12.830  273.15   300.00                 0.127
+annealing_temp_C train  69        69.7  843.872   800.000  222.677  353.00  1150.00                   NaN
+                 gold   30        60.0  895.400  1000.000  225.752  300.00  1150.00                 0.157
+
+== Normalised processing method (%) ==
+                                      train_%  gold_%
+processing_method                                    
+Grain boundary diffusion / coating       22.2    20.0
+Conventional sintering                   19.2    14.0
+Melt spinning / rapid solidification     15.2     6.0
+Spark plasma sintering                    8.1    10.0
+Hot deformation / hot pressing            7.1     2.0
+Milling / mechanochemical                 6.1     8.0
+Other                                     5.1     6.0
+Film deposition                           4.0     4.0
+HDDR / hydrogen processing                4.0     4.0
+Amorphous crystallisation / casting       3.0    10.0
+Chemical / reduction-diffusion            2.0     6.0
+Additive manufacturing                    1.0     4.0
+Not reported                              1.0     0.0
+Bonded / moulded                          1.0     2.0
+Simulation (not experimental)             1.0     0.0
+Annealing / heat treatment                0.0     4.0
+
+== Publication year ==
+        train    gold
+count    98.0    50.0
+mean   2013.1  2013.2
+std      11.0    10.6
+min    1987.0  1988.0
+25%    2007.2  2007.2
+50%    2016.5  2017.0
+75%    2022.0  2021.0
+max    2026.0  2026.0
+
+== Gold rows with QC flags (check these first in review) ==
+row 2: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 6: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 8: BHmax > Br²/4μ0 limit for the reported Br
+row 9: composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+row 11: BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 23: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 32: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 42: BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 47: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 57: Tc = 300 exactly (possibly a test/operating temperature, not Curie point)
+row 65: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 67: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 75: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 103: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 104: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 112: Hcj == BHmax (value copied into two fields?); Hcj > 40 kOe (very high, verify); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 115: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 118: composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+row 121: BHmax > Br²/4μ0 limit for the reported Br
+row 127: Tc = 300 exactly (possibly a test/operating temperature, not Curie point)
+row 132: annealing_temp ≥ 1000 °C (probably the sintering temperature)
+row 137: annealing_temp ≥ 1000 °C (probably the sintering temperature)

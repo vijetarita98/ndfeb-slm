@@ -1,3 +1,4 @@
+from qwen_local import call_qwen
 import json
 import csv
 import os
@@ -79,27 +80,7 @@ Abstract: {abstract}
 JSON:"""
 
 
-def call_qwen(title: str, abstract: str) -> Optional[dict]:
-    prompt = PROMPT_TEMPLATE.format(title=title, abstract=abstract)
-    payload = {
-        "model": MODEL_NAME,
-        "prompt": prompt,
-        "format": "json",
-        "stream": False,
-        "options": {"temperature": 0.0, "num_predict": 250}
-    }
-    try:
-        resp = requests.post(OLLAMA_URL, json=payload, timeout=90)
-        resp.raise_for_status()
-        raw_text = resp.json().get("response", "").strip()
-        match = re.search(r"\{.*\}", raw_text, re.DOTALL)
-        if not match:
-            return None
-        return json.loads(match.group(0))
-    except Exception as e:
-        print(f"  [Warning] LLM/Parse error: {e}")
-        return None
-
+from qwen_local import call_qwen
 
 def main():
     with open(INPUT_FILE, "r", encoding="utf-8") as f:

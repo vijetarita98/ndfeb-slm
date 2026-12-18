@@ -1,0 +1,92 @@
+ndfeb_database: 149 rows x 12 columns
+
+== Key statistics ==
+                  count     mean   median      std     min     max
+hcj_kOe            95.0   15.557   14.540    9.459    1.45    43.0
+br_T               29.0    0.946    0.980    0.318    0.44     1.6
+bhmax_MGOe         60.0   30.953   32.350   14.080    5.66    58.0
+tc_C               16.0  306.325  296.575   48.131  273.15   448.0
+annealing_temp_C   99.0  859.486  880.000  223.727  300.00  1150.0
+
+== Which properties each paper reports ==
+Hcj                54
+Hcj+BHmax          37
+Br                 21
+BHmax              14
+Tc                 12
+Br+BHmax            6
+Hcj+Tc              1
+BHmax+Tc            1
+Hcj+Br              1
+Hcj+BHmax+Tc        1
+Hcj+Br+BHmax+Tc     1
+-> 101 of 149 rows report only ONE property: multi-target models will see very few joint examples.
+
+== Data-quality warnings ==
+  9 rows have no DOI; 1 have no year.
+  40 annealing temps ≥ 1000 °C (probably sintering temperatures in the wrong column).
+
+== Statistical outliers (1.5×IQR) ==
+  tc_C (fences 217 … 366): row 63: 393, row 21: 448
+  annealing_temp_C (fences 338 … 1.4e+03): row 134: 300
+
+== Rule-based QC flags: 53 rows (full list in eda_flagged_rows.csv) ==
+   40  annealing_temp ≥ 1000 °C
+    6  BHmax > Br²/4μ0 limit for the reported Br
+    5  composition/title is not Nd-Fe-B
+    3  Tc = 300 exactly
+    2  Hcj == BHmax
+    1  Hcj > 40 kOe
+    1  Tc outside 250–420 °C
+    1  computational study
+    1  annealing_temp ends in .15
+    1  review article
+
+  Highest-priority rows (most flags, excluding the annealing-temperature-only rows):
+   row 112 | Influence of Ce Content on the Rectangularity of Demagnetization Curve | Hcj == BHmax (value copied into two fields?); Hcj > 40 kOe (very high, verify); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  39 | Fabrication and magnetic properties of Ce–Fe–B/Alnico SPS magnets prod | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  42 | Magnetic and microstructural properties of Nd7Fe67B22Mo3Zr0.5Ti0.5 nan | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  21 | Study on the Mechanism of the High Coercivity of NdFeB Magnets Prepare | Tc outside 250–420 °C (Nd2Fe14B ≈ 312 °C, Co raises it); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  11 | Fe70−xNd7B21Zr2Nbx (x = 0–3.0) Permanent Magnets Produced by Crystalli | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row 111 | Coercivity of (Fe0.7Co0.3)2B Nanowire and Its Bonded Magnet            | composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...); computational study (simulation), not experimental
+   row 120 | Hydrogen Decrepitation and Spark Plasma Sintering to Produce Recycled  | BHmax > Br²/4μ0 limit for the reported Br; composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+   row  10 | Rapidly Quenched NdFeB Permanent Magnet Made from Their Sintered Magne | annealing_temp ends in .15 (Kelvin value stored as °C?)
+   row   9 | Study of the coercivity of Pr(Mo, Fe)12Nx                              | composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+   row   8 | Increase of Coercivity and Composition Distribution in Fluoride-Diffus | BHmax > Br²/4μ0 limit for the reported Br
+   row  57 | Packing bimodal magnetic particles to fabricate highly dense anisotrop | Tc = 300 exactly (possibly a test/operating temperature, not Curie point)
+   row  85 | Preparation of (Sm0.8Zr0.2)1.05–1.10(Fe0.9Co0.1)11.3Ti0.7 Magnets by t | composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+   row  83 | Magnetic properties and thermal stability of MnBi/NdFeB hybrid bonded  | Hcj == BHmax (value copied into two fields?)
+   row  94 | High performance hot-deformed Nd-Fe-B magnets (Review)                 | review article (values may be quoted from other work)
+   row 118 | Development of High-Performance Anisotropic Sm 2 Fe 17 N x Magnetic Po | composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+
+== Top 10 processing routes (normalised) ==
+processing_method
+Grain boundary diffusion / coating      32
+Conventional sintering                  26
+Melt spinning / rapid solidification    18
+Spark plasma sintering                  13
+Milling / mechanochemical               10
+Amorphous crystallisation / casting      8
+Hot deformation / hot pressing           8
+HDDR / hydrogen processing               6
+Film deposition                          6
+Chemical / reduction-diffusion           5
+
+== Top dopant elements ==
+Dy    27
+Cu    21
+Tb    16
+Ce    12
+Al    10
+Pr     9
+Nd     8
+Ga     8
+Co     7
+Nb     4
+Zr     4
+Zn     3
+V      2
+Y      2
+Hf     2
+
+== Years: 1987–2026, median 2017; busiest year 2021 (14 papers) ==

@@ -1,1 +1,18 @@
-.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+*.log
+
+# Model weights & checkpoints
+ndfeb_qwen_lora/
+ndfeb_qwen_lora_ckpt/
+*.zip
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Large raw dumps (optional to ignore)
+ndfeb_openalex.json
+filtered_ndfeb.json

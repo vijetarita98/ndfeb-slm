@@ -1,0 +1,100 @@
+ndfeb_database: 294 rows x 12 columns
+
+== Key statistics ==
+                  count     mean  median      std     min      max
+hcj_kOe           164.0   14.907   13.40    8.470    1.45    43.00
+br_T               73.0    0.987    0.99    0.313    0.44     1.63
+bhmax_MGOe        118.0   28.625   29.20   15.355    5.10    60.00
+tc_C               21.0  337.524  314.00   52.515  260.00   450.00
+annealing_temp_C  134.0  846.996  850.00  211.168  353.00  1150.00
+
+== Which properties each paper reports ==
+Hcj             102
+Br               59
+Hcj+BHmax        55
+BHmax            45
+Tc               12
+Br+BHmax         10
+Hcj+BHmax+Tc      4
+BHmax+Tc          2
+Hcj+Tc            1
+Hcj+Br            1
+Hcj+Br+BHmax      1
+Br+BHmax+Tc       1
+Br+Tc             1
+-> 218 of 294 rows report only ONE property: multi-target models will see very few joint examples.
+
+== Data-quality warnings ==
+  hcj_kOe: 12 rows = 12.566 (4π). Almost certainly a unit-conversion artefact; set to NaN.
+  bhmax_MGOe: 8 rows = 12.566 (4π). Almost certainly a unit-conversion artefact; set to NaN.
+  2 rows share a normalised title (near-duplicate papers): TOWARD LOW-ENERGY SPARK PLASMA SINTERING OF HOT-DEFORMED Nd-; Toward Low-Energy Spark-Plasma Sintering of Hot-Deformed Nd-
+  17 rows have no DOI; 4 have no year.
+  48 annealing temps ≥ 1000 °C (probably sintering temperatures in the wrong column).
+
+== Statistical outliers (1.5×IQR) ==
+  hcj_kOe (fences -8.77 … 37.5): row 113: 38.9, row 115: 43
+
+== Rule-based QC flags: 90 rows (full list in eda_flagged_rows.csv) ==
+   48  annealing_temp ≥ 1000 °C
+   15  composition/title is not Nd-Fe-B
+   12  hcj_kOe=12.566
+    8  bhmax_MGOe=12.566
+    8  BHmax > Br²/4μ0 limit for the reported Br
+    6  Tc = 300 exactly
+    3  Hcj == BHmax
+    3  annealing_temp ends in .15
+    2  BHmax > 59 MGOe
+    2  review article
+    2  Tc outside 250–420 °C
+    2  computational study
+    1  Hcj > 40 kOe
+    1  Br > 1.61 T
+
+  Highest-priority rows (most flags, excluding the annealing-temperature-only rows):
+   row 115 | Influence of Ce Content on the Rectangularity of Demagnetization Curve | Hcj == BHmax (value copied into two fields?); Hcj > 40 kOe (very high, verify); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  96 | Mechanism of the enhanced coercivity for the dual-main-phase Ce–Fe–B m | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); bhmax_MGOe=12.566 (4π: unit-conversion artefact, not a measured value); Hcj == BHmax (value copied into two fields?)
+   row 269 | Effectiveness Evaluation of Pyrometallurgy and Hydrometallurgy Methods | BHmax > 59 MGOe (above record sintered magnets, theoretical max ~64); Tc = 300 exactly (possibly a test/operating temperature, not Curie point); review article (values may be quoted from other work)
+   row  15 | Fe70−xNd7B21Zr2Nbx (x = 0–3.0) Permanent Magnets Produced by Crystalli | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  36 | Coercivity dependency of sintered NdFeB magnets on Al content and the  | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  25 | Study on the Mechanism of the High Coercivity of NdFeB Magnets Prepare | Tc outside 250–420 °C (Nd2Fe14B ≈ 312 °C, Co raises it); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  43 | Fabrication and magnetic properties of Ce–Fe–B/Alnico SPS magnets prod | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  46 | Magnetic and microstructural properties of Nd7Fe67B22Mo3Zr0.5Ti0.5 nan | BHmax > Br²/4μ0 limit for the reported Br; annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  13 | Effects of magnetic field annealing on magnetic properties and microst | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row   7 | Effects of Dy_2O_3 Addition on Microstructure of Sintered NdFeB Magnet | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row  83 | Electrical and magnetic properties of hot-deformed Nd-Fe-B magnets wit | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row 114 | Coercivity of (Fe0.7Co0.3)2B Nanowire and Its Bonded Magnet            | composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...); computational study (simulation), not experimental
+   row 116 | Relation between microstructure and magnetic properties of shock wave‐ | hcj_kOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ends in .15 (Kelvin value stored as °C?)
+   row 127 | The Effect of Grain Size on the Diffusion Efficiency and Microstructur | bhmax_MGOe=12.566 (4π: unit-conversion artefact, not a measured value); annealing_temp ≥ 1000 °C (probably the sintering temperature)
+   row 272 | Correlation between Microstructure and Magnetism in Ball-Milled SmCo5/ | bhmax_MGOe=12.566 (4π: unit-conversion artefact, not a measured value); composition/title is not Nd-Fe-B (Sm-Co, MnBi, soft magnet, ...)
+
+== Top 10 processing routes (normalised) ==
+processing_method
+Conventional sintering                  53
+Melt spinning / rapid solidification    42
+Grain boundary diffusion / coating      40
+Milling / mechanochemical               25
+Spark plasma sintering                  18
+Hot deformation / hot pressing          18
+Film deposition                         18
+Amorphous crystallisation / casting     14
+HDDR / hydrogen processing              13
+Chemical / reduction-diffusion           8
+
+== Top dopant elements ==
+Dy    43
+Cu    38
+Ce    27
+Al    27
+Nd    27
+Tb    25
+Ga    23
+Pr    21
+Co    20
+Nb    13
+Zr    10
+La     9
+C      8
+Y      7
+V      6
+
+== Years: 1987–2026, median 2018; busiest year 2024 (26 papers) ==
