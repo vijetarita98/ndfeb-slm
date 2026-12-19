@@ -16,3 +16,4 @@ ndfeb_qwen_lora_ckpt/
 # Large raw dumps (optional to ignore)
 ndfeb_openalex.json
 filtered_ndfeb.json
+archive/
