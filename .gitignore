@@ -17,3 +17,4 @@ ndfeb_qwen_lora_ckpt/
 ndfeb_openalex.json
 filtered_ndfeb.json
 archive/
+.venv/
