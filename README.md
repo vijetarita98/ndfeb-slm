@@ -2,7 +2,7 @@
 
 **Literature mining and a small language model (SLM) pipeline for sintered Nd–Fe–B permanent magnets.**
 
-`ndfeb-slm` collects research abstracts, keeps the experimental Nd–Fe–B papers, extracts structured **composition–processing–structure–property (CPSP)** records with physics-based validation, and fine-tunes a 4-bit QLoRA SLM to predict magnetic properties: intrinsic coercivity $H_{cj}$, remanence $B_r$, maximum energy product $(BH)_{\max}$ and Curie temperature $T_c$. The model is benchmarked against simple baselines and frontier LLMs on a manually verified gold test set.
+`ndfeb-slm` collects research abstracts, keeps the experimental Nd–Fe–B papers, extracts structured **composition–processing–structure–property (CPSP)** records with physics-based validation, and fine-tunes a 4-bit QLoRA SLM to predict magnetic properties: intrinsic coercivity $H_{cj}$, remanence $B_r$, maximum energy product $(BH)_{\max}$ and Curie temperature $T_c$. The model is benchmarked against simple baselines and a zero-shot base model on a manually verified gold test set. A frontier-LLM comparison is planned.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
@@ -19,21 +19,22 @@ flowchart LR
     B --> C[Qwen2.5-3B CPSP extraction<br/>+ Pydantic validation<br/>301 raw rows]
     C --> D[Physics QC + cleaning<br/>294 rows]
     D --> E[Stratified split<br/>244 train / 50 gold]
-    E --> F[QLoRA fine-tuning<br/>Qwen2.5-3B, 4-bit]
+    E --> F[QLoRA fine-tuning<br/>Qwen2.5-3B, 4-bit NF4]
     E --> G[Baselines<br/>RF · Bi-LSTM · zero-shot]
-    F --> H[Benchmark on gold set<br/>vs. frontier LLMs]
+    F --> H[Evaluation on gold set]
     G --> H
+    H -.-> I[Frontier-LLM benchmark<br/>Claude · Gemini · ChatGPT<br/>planned]
 ```
 
-| Stage | Script(s) | Output | Status |
+| Stage | Script(s) / notebook(s) | Output | Status |
 |---|---|---|---|
 | 1. Literature collection | `fetch_materials_ndfeb.py` | `ndfeb_openalex.json` (1,033 abstracts) | ✅ Done |
 | 2. Semantic filtering | `filter_matscibert.py` | `filtered_ndfeb.json` (956 papers) | ✅ Done |
 | 3. CPSP extraction | `qwen_local.py`, `extract_cpsp.py` | 301 raw rows | ✅ Done |
 | 4. QC, cleaning, EDA, split | `ndfeb_qc.py`, `clean_db.py`, `eda_ndfeb.py`, `split_gold_set.py`, `make_jsonl.py` | `ndfeb_database.csv` (294 rows), train/gold CSV + JSONL, `eda_figures/` | ✅ Done |
-| 5. Baselines | `baseline_tabular.py`, `baseline_bilstm.py` | Gold-set metrics | 🔄 In progress |
-| 6. QLoRA fine-tuning | Colab T4 notebook | LoRA adapter | 🔄 In progress |
-| 7. Frontier-LLM benchmark | — | Gold-set metrics | ⏳ Planned |
+| 5. Baselines (Random Forest, Bi-LSTM, zero-shot Qwen2.5-3B-Instruct) | `baseline_tabular.py`, `baseline_bilstm.py`, `notebooks/03_baselines_rf_bilstm_colab.ipynb`, `notebooks/04_eval_zero_shot_colab.ipynb` | Gold-set metrics | ✅ Done |
+| 6. QLoRA fine-tuning & evaluation (4-bit NF4) | `notebooks/02_qlora_train_eval_colab.ipynb` | LoRA adapter, gold-set metrics | ✅ Done |
+| 7. Frontier-LLM benchmark (Claude, Gemini, ChatGPT) | — | Gold-set metrics | ⏳ Planned |
 
 ---
 
@@ -73,9 +74,10 @@ flowchart LR
 - **EDA** (`eda_ndfeb.py`): 7 figures at 300 dpi in `eda_figures/`: property distributions, field coverage, processing routes, dopant frequency, scatter plots, correlation heatmap and papers per year.
 
 ### 5. Modelling
-- **QLoRA:** `Qwen/Qwen2.5-3B-Instruct` in 4-bit, LoRA `r=16`, `alpha=32`, target modules `q_proj, k_proj, v_proj, o_proj`, trained on a Colab T4.
-- **Baselines:** Random Forest on tabular features (`baseline_tabular.py`), Bi-LSTM on text (`baseline_bilstm.py`), and zero-shot Qwen2.5-3B-Instruct.
-- **Frontier comparison:** Claude, Gemini and ChatGPT on the same 50 gold rows.
+- **QLoRA** (`notebooks/02_qlora_train_eval_colab.ipynb`): `Qwen/Qwen2.5-3B-Instruct` in 4-bit NF4, LoRA `r=16`, `alpha=32`, target modules `q_proj, k_proj, v_proj, o_proj`, trained and evaluated on a Colab T4.
+- **Baselines** (`notebooks/03_baselines_rf_bilstm_colab.ipynb`, `baseline_tabular.py`, `baseline_bilstm.py`): Random Forest on tabular features and Bi-LSTM on text.
+- **Zero-shot** (`notebooks/04_eval_zero_shot_colab.ipynb`): base `Qwen2.5-3B-Instruct` in `fp16` on a Kaggle/Colab T4, with no fine-tuning.
+- **Frontier comparison (planned):** Claude, Gemini and ChatGPT on the same 50 gold rows with an identical prompt.
 
 ---
 
@@ -94,21 +96,28 @@ Per-row flags are written to `eda_figures/eda_flagged_rows.csv`, and the gold ro
 
 ---
 
-## Benchmark results (gold test set, n = 50)
+## Benchmark results (`gold_test_50.jsonl`, n = 50)
 
-Planned metric: mean absolute error per property, computed over the gold rows that report that property. For the LLMs, the share of outputs that are valid, schema-compliant JSON is also reported.
+Metric: mean absolute error per property, computed over the gold rows that report that property. For the LLMs, the share of outputs that are valid, schema-compliant JSON is also reported.
+
 | Model | Type | $H_{cj}$ MAE (kOe) | $B_r$ MAE (T) | $(BH)_{\max}$ MAE (MGOe) | $T_c$ MAE (°C) | Valid JSON (%) |
 |---|---|---|---|---|---|---|
 | Random Forest | Tabular baseline | **3.457** (n=24, R²=0.795) | **0.149** (n=13, R²=0.557) | **5.105** (n=22, R²=0.783) | — (n<5) | — |
 | Bi-LSTM | Text baseline | 8.041 (n=24, R²=−0.124) | 0.249 (n=13, R²=0.129) | 17.743 (n=22, R²=−1.507) | — (n<5) | — |
-| Qwen2.5-3B-Instruct | Zero-shot | TBD | TBD | TBD | TBD | TBD |
-| Qwen2.5-3B-Instruct + QLoRA | Fine-tuned (4-bit) | 10.430 (n=4, R²=−0.272) | — (n=1) | 12.801 (n=11, R²=−0.453) | — (n=0) | 100% (50/50) |
+| Qwen2.5-3B-Instruct | Zero-shot (`fp16`) | 1164.718 (n=20, R²=−11628.297) | 0.559 (n=9, R²=−4.358) | 214.055 (n=16, R²=−3394.173) | **31.233** (n=6, R²=−17.770) | 78.0% (39/50) |
+| Qwen2.5-3B-Instruct + QLoRA | Fine-tuned (4-bit) | 10.430 (n=4, R²=−0.272) | — (n=1) | 12.801 (n=11, R²=−0.453) | — (n=0) | **100%** (50/50) |
 | Claude | Frontier API | TBD | TBD | TBD | TBD | TBD |
 | Gemini | Frontier API | TBD | TBD | TBD | TBD | TBD |
 | ChatGPT | Frontier API | TBD | TBD | TBD | TBD | TBD |
 
 *n = number of gold-set rows scored for that property. MAE is reported only when n ≥ 5; "—" means too few rows. **Bold** = best score in each column so far.*
 
+### Zero-Shot Failure Analysis
+
+Without fine-tuning, base `Qwen2.5-3B-Instruct` produced valid, schema-compliant JSON for only 78.0% of gold rows (39/50). Its numeric predictions suffered severe unit and scale errors, mainly on `hcj_kOe` and `bhmax_MGOe`. The model often answered in SI units (e.g. `kA/m` or `kJ/m³`) instead of the required `kOe` and `MGOe`, which gave MAEs in the hundreds to thousands and heavily negative R² scores (e.g. R² = −11628.297 for $H_{cj}$). This failure mode motivates two design choices in the pipeline:
+
+- **Domain-specific QLoRA fine-tuning**, which teaches the model the target schema and units (100% valid JSON on the gold set after fine-tuning).
+- **Pydantic physics-bounds validation**, which catches out-of-range values such as these at extraction time.
 
 ---
 
@@ -127,6 +136,10 @@ ndfeb-slm/
 ├── eda_ndfeb.py                 # 4. EDA figures + summary
 ├── baseline_tabular.py          # 5. Random Forest baseline
 ├── baseline_bilstm.py           # 5. Bi-LSTM baseline
+├── notebooks/
+│   ├── 02_qlora_train_eval_colab.ipynb      # 6. 4-bit NF4 QLoRA fine-tuning & eval
+│   ├── 03_baselines_rf_bilstm_colab.ipynb   # 5. Random Forest & Bi-LSTM baselines
+│   └── 04_eval_zero_shot_colab.ipynb        # 5. Zero-shot Qwen2.5-3B-Instruct eval (fp16, T4)
 ├── ndfeb_openalex.json          # 1,033 abstracts
 ├── filtered_ndfeb.json          # 956 filtered papers
 ├── ndfeb_database.csv           # 294 cleaned CPSP rows
@@ -146,8 +159,8 @@ ndfeb-slm/
 git clone https://github.com/vijetarita98/ndfeb-slm.git
 cd ndfeb-slm
 
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -U pip
 pip install requests torch transformers accelerate pydantic pandas numpy scipy \
             scikit-learn matplotlib seaborn
@@ -172,7 +185,15 @@ python baseline_tabular.py
 python baseline_bilstm.py
 ```
 
-### Google Colab (T4 GPU): 4-bit QLoRA fine-tuning
+### Google Colab / Kaggle (T4 GPU)
+
+Fine-tuning and evaluation run from the notebooks in `notebooks/`:
+
+- `02_qlora_train_eval_colab.ipynb`: 4-bit QLoRA fine-tuning and gold-set evaluation
+- `03_baselines_rf_bilstm_colab.ipynb`: Random Forest and Bi-LSTM baselines
+- `04_eval_zero_shot_colab.ipynb`: zero-shot `Qwen2.5-3B-Instruct` evaluation
+
+For QLoRA fine-tuning:
 
 1. **Runtime → Change runtime type → T4 GPU.**
 2. Add your Hugging Face token as a Colab secret named `HF_TOKEN`.
@@ -208,12 +229,14 @@ Then train with `trl.SFTTrainer` on the chat-formatted JSONL files.
 
 > **Note (transformers ≥ 5):** `warmup_ratio` has been removed from `TrainingArguments`/`SFTConfig`. Use `warmup_steps=0.05` instead; a float below 1 is read as a fraction of the total training steps.
 
+> **Zero-shot evaluation:** `04_eval_zero_shot_colab.ipynb` runs in `fp16` on a free T4 GPU. It needs neither `bitsandbytes` nor an `HF_TOKEN` secret, because `Qwen/Qwen2.5-3B-Instruct` is a public model.
+
 ---
 
 ## Limitations
 
 - Values are extracted from **abstracts only**. Properties reported only in full-text tables or figures are not captured.
-- The dataset is **sparse in its targets**: most rows report only one of $H_{cj}$, $B_r$, $(BH)_{\max}$ or $T_c$, so there are few examples that combine several properties.
+- The dataset is **sparse in its targets**: most rows report only one of $H_{cj}$, $B_r$, $(BH)_{\max}$ or $T_c$, so there are few examples that combine several properties. Per-property gold-set sample sizes are small (see *n* in the results table).
 - Labels come from a 3B-parameter extractor. The QC flags and the hand-verified gold set limit the error, but they don't remove it from the training split.
 - Literature data is biased towards positive results (papers tend to report improved properties).
 
@@ -223,11 +246,13 @@ Then train with `trl.SFTTrainer` on the chat-formatted JSONL files.
 
 - [ ] Finish manual verification of all 50 gold rows against their source abstracts
 - [ ] Apply the QC flags to the training split (set 4π artefacts to null, remove non-Nd–Fe–B rows, fix temperature fields)
-- [ ] Finish the Random Forest and Bi-LSTM baselines; run the zero-shot Qwen2.5-3B baseline
-- [ ] Train and evaluate the QLoRA adapter; report MAE and the valid-JSON rate
+- [x] Finish the Random Forest and Bi-LSTM baselines
+- [x] Run the zero-shot Qwen2.5-3B-Instruct baseline
+- [x] Train and evaluate the QLoRA adapter; report MAE and the valid-JSON rate
 - [ ] Benchmark Claude, Gemini and ChatGPT on the same gold set with an identical prompt
 - [ ] Release the cleaned dataset and LoRA adapter on the Hugging Face Hub
 - [ ] Extend extraction from abstracts to full-text tables
+- [ ] (Optional) Add a CI workflow and a `pytest` suite for the QC and split logic
 
 ---
 
