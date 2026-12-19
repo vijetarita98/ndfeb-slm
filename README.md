@@ -97,16 +97,18 @@ Per-row flags are written to `eda_figures/eda_flagged_rows.csv`, and the gold ro
 ## Benchmark results (gold test set, n = 50)
 
 Planned metric: mean absolute error per property, computed over the gold rows that report that property. For the LLMs, the share of outputs that are valid, schema-compliant JSON is also reported.
-
 | Model | Type | $H_{cj}$ MAE (kOe) | $B_r$ MAE (T) | $(BH)_{\max}$ MAE (MGOe) | $T_c$ MAE (°C) | Valid JSON (%) |
 |---|---|---|---|---|---|---|
-| Random Forest | Tabular baseline | TBD | TBD | TBD | TBD | — |
-| Bi-LSTM | Text baseline | TBD | TBD | TBD | TBD | — |
+| Random Forest | Tabular baseline | **3.457** (n=24, R²=0.795) | **0.149** (n=13, R²=0.557) | **5.105** (n=22, R²=0.783) | — (n<5) | — |
+| Bi-LSTM | Text baseline | 8.041 (n=24, R²=−0.124) | 0.249 (n=13, R²=0.129) | 17.743 (n=22, R²=−1.507) | — (n<5) | — |
 | Qwen2.5-3B-Instruct | Zero-shot | TBD | TBD | TBD | TBD | TBD |
-| Qwen2.5-3B-Instruct + QLoRA | Fine-tuned (4-bit) | TBD | TBD | TBD | TBD | TBD |
+| Qwen2.5-3B-Instruct + QLoRA | Fine-tuned (4-bit) | 10.430 (n=4, R²=−0.272) | — (n=1) | 12.801 (n=11, R²=−0.453) | — (n=0) | 100% (50/50) |
 | Claude | Frontier API | TBD | TBD | TBD | TBD | TBD |
 | Gemini | Frontier API | TBD | TBD | TBD | TBD | TBD |
 | ChatGPT | Frontier API | TBD | TBD | TBD | TBD | TBD |
+
+*n = number of gold-set rows scored for that property. MAE is reported only when n ≥ 5; "—" means too few rows. **Bold** = best score in each column so far.*
+
 
 ---
 
